@@ -9,10 +9,12 @@ from catboost import CatBoostClassifier
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from desk import router
 from report import FEATURES
 from run import OUT
 
-app = FastAPI(title="FinGuard • учебный API", version="0.1.0")
+app = FastAPI(title="FinGuard • учебный API", version="3.0.0")
+app.include_router(router)
 
 
 class Event(BaseModel):
@@ -43,4 +45,4 @@ def score(event: Event):
     proba = float(
         model.predict_proba(pd.DataFrame([event.model_dump()])[FEATURES])[0, 1]
     )
-    return dict(score=proba, threshold=t, send_to_review=proba >= t)
+    return {"score": proba, "threshold": t, "send_to_review": proba >= t}

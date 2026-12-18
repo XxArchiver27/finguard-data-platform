@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FinGuard • Мониторинг операций</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f1f4f6;
+        color: #142739;
+        font:
+          14px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #102539;
+        color: white;
+      }
+      main,
+      .wrap {
+        width: min(1240px, 94%);
+        margin: auto;
+      }
+      .wrap,
+      .row,
+      nav,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .wrap {
+        min-height: 74px;
+        gap: 36px;
+      }
+      .row,
+      .wrap {
+        justify-content: space-between;
+      }
+      .brand {
+        font-weight: 750;
+        font-size: 23px;
+        letter-spacing: -1px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand small {
+        font: 12px monospace;
+        color: #6ee2c6;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        accent-color: #087969;
+      }
+      button,
+      select {
+        cursor: pointer;
+        border: 1px solid #dce4e9;
+        border-radius: 8px;
+        padding: 8px 13px;
+        background: white;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #efa762;
+      }
+      button:hover {
+        border-color: #078773;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      nav {
+        gap: 2px;
+      }
+      nav button {
+        border: 0;
+        background: none;
+        color: #c0cedc;
+        font-weight: 600;
+      }
+      nav button.on {
+        background: #274054;
+        color: white;
+      }
+      header .tag {
+        color: #84e0c9;
+        border: 1px solid #385767;
+        font: 12px monospace;
+        padding: 7px 11px;
+        border-radius: 20px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 35px);
+        letter-spacing: -1.1px;
+        line-height: 1.15;
+        margin: 6px 0;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.3px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .title {
+        margin: 28px 0 20px;
+      }
+      small,
+      .muted,
+      footer {
+        color: #526779;
+        font-size: 13px;
+      }
+      .eyebrow {
+        color: #007664;
+        font: bold 11px monospace;
+        letter-spacing: 1.4px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #dce4e8;
+        border-radius: 15px;
+        padding: 20px;
+        min-width: 0;
+        box-shadow: 0 3px 6px #0d253403;
+      }
+      .grid,
+      .kpis,
+      .desk {
+        display: grid;
+        gap: 15px;
+        margin: 15px 0;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+      }
+      .kpis {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .big {
+        font-size: clamp(21px, 2.25vw, 31px);
+        font-weight: 650;
+        letter-spacing: -1px;
+        line-height: 1.3;
+        margin: 6px 0;
+      }
+      .kpis .card:first-child,
+      .dark {
+        background: #11344a;
+        color: white;
+        border-color: #11344a;
+      }
+      .kpis .card:first-child small,
+      .dark small {
+        color: #c1d5e0;
+      }
+      .filters {
+        padding: 13px 19px;
+        justify-content: flex-start;
+        gap: 26px;
+      }
+      .filters label {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      input[type="range"] {
+        width: 125px;
+      }
+      output,
+      .good {
+        color: #007766;
+        font-weight: 650;
+      }
+      .loss {
+        color: #ba4a25;
+      }
+      .chip {
+        border-radius: 7px;
+        background: #e1f6ef;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 650;
+        color: #006854;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+      }
+      #plot {
+        margin: 14px 0 0;
+      }
+      .note {
+        padding: 11px 13px;
+        background: #f0f5f7;
+        border-radius: 9px;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .item {
+        border-bottom: 1px solid #e8edef;
+        padding: 11px 0;
+      }
+      .item:last-child {
+        border: 0;
+      }
+      .track {
+        height: 7px;
+        background: #eaf0f3;
+        border-radius: 5px;
+        margin-top: 7px;
+        overflow: hidden;
+      }
+      .track div {
+        height: 100%;
+        background: #18867a;
+        border-radius: 5px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        text-align: right;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 11px 10px;
+        border-bottom: 1px solid #e9eff3;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-size: 12px;
+        color: #587082;
+        font-weight: 600;
+      }
+      tr.active {
+        background: #ecfaf5;
+        color: #006953;
+        font-weight: 600;
+      }
+      .scroll {
+        overflow: auto;
+        margin-top: 10px;
+      }
+      .desk {
+        grid-template-columns: 235px minmax(0, 1fr) 305px;
+      }
+      .caseList {
+        max-height: 590px;
+        overflow: auto;
+        margin-top: 12px;
+      }
+      .caseList button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px;
+        margin-bottom: 6px;
+      }
+      .caseList button.on,
+      .primary {
+        background: #007766;
+        color: white;
+        border-color: #007766;
+      }
+      textarea {
+        width: 100%;
+        resize: vertical;
+        border: 1px solid #c9d6dc;
+        padding: 10px;
+        border-radius: 6px;
+        margin: 10px 0;
+      }
+      footer {
+        padding: 20px 0 32px;
+      }
+      details {
+        margin-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .hide,
+      [hidden] {
+        display: none !important;
+      }
+      #network {
+        background: radial-gradient(#dfe8ec 1px, transparent 1px) 0 0/15px 15px;
+        margin: 15px 0;
+        border-radius: 10px;
+      }
+      .mono {
+        font-family: monospace;
+      }
+      .tiny {
+        font-size: 12px;
+      }
+      @media (max-width: 1000px) {
+        .wrap {
+          gap: 8px;
+          padding: 12px 0;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .desk {
+          grid-template-columns: 200px 1fr;
+        }
+        .desk > div:last-child {
+          grid-column: 1/-1;
+        }
+        .kpis {
+          grid-template-columns: 1fr 1fr;
+        }
+        header .tag {
+          display: none;
+        }
+      }
+      @media (max-width: 650px) {
+        .desk {
+          grid-template-columns: 1fr;
+        }
+        .caseList {
+          max-height: 155px;
+        }
+        .card {
+          padding: 14px;
+        }
+        .kpis,
+        .grid,
+        .desk {
+          gap: 9px;
+        }
+        .filters {
+          gap: 12px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 7px;
+        }
+        select {
+          max-width: 100%;
+        }
+        .big {
+          font-size: 20px;
+        }
+        .muted,
+        small {
+          font-size: 12px;
+        }
+        .title {
+          margin: 18px 0 14px;
+        }
+        #plot {
+          min-width: 580px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg width="32" style="width: 32px" viewBox="0 0 32 34">
+            <path fill="#64dfbd" d="M16 1 30 6v9q0 11-14 18Q2 26 2 15V6z" />
+            <path d="M8 18h5l3-8 3 12 2-5h4" fill="none" stroke="#102539" stroke-width="2.4" /></svg
+          >FinGuard <small>03</small>
+        </div>
+        <nav>
+          <button class="on">Стратегии</button><button>Расследования</button
+          ><button>Качество данных</button>
+        </nav>
+        <span class="tag" id="mode"></span>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="row title">
+          <div>
+            <div class="eyebrow">АПРЕЛЬ 2025 · СИМУЛЯЦИЯ</div>
+            <h1>Цена проверки</h1>
+            <p class="muted">Сколько потерь можно избежать при ограниченной очереди?</p>
+          </div>
+          <select id="phase" aria-label="Период">
+            <option>01–28 апреля · Все сценарии</option>
+            <option>01–14 апреля · Обычный поток</option>
+            <option>15–21 апреля · Общее устройство</option>
+            <option>22–28 апреля · Смена устройств</option>
+          </select>
+        </div>
+        <div class="row filters card">
+          <label
+            >Проверок за 30 мин
+            <select id="cap">
+              <option>1</option>
+              <option>2</option>
+              <option selected>4</option>
+              <option>8</option>
+            </select></label
+          >
+          <label
+            >Доля возврата <input id="rec" type="range" min="0" max="100" step="5" value="70" /><output
+              id="rv"
+            ></output
+          ></label>
+          <label
+            >Цена проверки
+            <select id="price">
+              <option value="0">0 ₽</option>
+              <option value="50" selected>50 ₽</option>
+              <option value="150">150 ₽</option>
+              <option value="300">300 ₽</option>
+            </select></label
+          >
+          <button id="reset">Сбросить</button>
+        </div>
+        <div class="kpis" id="kpi"></div>
+        <div class="grid">
+          <div class="card">
+            <div class="row">
+              <h2>Что дают связи за день</h2>
+              <small>Разница затрат, ₽</small>
+            </div>
+            <div class="scroll"><div id="plot"></div></div>
+            <div class="row">
+              <small
+                ><span class="good">● Экономия</span> &nbsp;
+                <span class="loss">● Рост затрат</span> &nbsp; • Без изменений</small
+              ><small>База — риск × сумма</small>
+            </div>
+            <div id="caption" class="note"></div>
+          </div>
+          <div class="card">
+            <h2>Эффект по сценариям</h2>
+            <small>За весь апрель при выбранных настройках</small>
+            <div id="regimes"></div>
+            <div id="ci" class="note"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <h2>Четыре способа собрать очередь</h2>
+            <button id="csv">Скачать CSV ↓</button>
+          </div>
+          <div class="scroll" id="policies"></div>
+          <div id="budgets" class="note"></div>
+          <p class="muted" style="margin-top: 12px">
+            Затраты = сумма всех мошеннических платежей − условный возврат по выявленным + стоимость
+            проверок. Все суммы округлены до рублей.
+          </p>
+        </div>
+        <details class="card">
+          <summary>Как читать результаты</summary>
+          <p>
+            Риск — оценка CatBoost. Приоритет «Со связями» умножает риск × сумму на 6, если за 6 часов с
+            этого устройства платили минимум три других клиента. Это эвристика. Модель обучена на первом
+            квартале. Отбор использует только доступные на тот момент данные. Метки приходят через 48–120
+            часов. Историческая оценка учитывает все созревшие метки.
+          </p>
+          <p>
+            Лимит применяется к каждому получасу по UTC. Платёж выбывает, если к закрытию окна ему больше
+            часа или эксперимент закончился. Опоздания после 28 апреля учитываются в потерях последнего
+            дня. Интервал рассчитан повторной выборкой дней с возвращением, 5 000 парных выборок. Он не
+            учитывает зависимость соседних дней.
+          </p>
+        </details>
+      </section>
+      <section hidden>
+        <div class="title">
+          <div class="eyebrow">РАЗБОР ОПЕРАЦИЙ · UTC</div>
+          <h1>Общее устройство</h1>
+          <p class="muted">
+            До четырёх примеров в день из топ-4 каждого получаса. Отбор по числу связей, без учёта
+            результата.
+          </p>
+        </div>
+        <div class="desk">
+          <div class="card">
+            <h2 id="caseCount"></h2>
+            <div class="caseList" id="caseList"></div>
+          </div>
+          <div class="card" id="evidence"></div>
+          <div class="card" id="decision"></div>
+        </div>
+      </section>
+      <section hidden>
+        <div class="title">
+          <div class="eyebrow">КОНТРОЛЬ ПОТОКА</div>
+          <h1>От доставки до решения</h1>
+          <p class="muted">
+            Баланс включает семь дней истории. Показатели модели рассчитаны только за апрель.
+          </p>
+        </div>
+        <div class="kpis" id="dataKpi"></div>
+        <div class="card">
+          <h2>Сдвиг распределения оценок</h2>
+          <p class="muted">
+            PSI по сравнению с первыми 14 днями. Рядом показаны доля мошенничества и качество
+            ранжирования по созревшим меткам.
+          </p>
+          <div class="scroll" id="quality"></div>
+        </div>
+      </section>
+      <footer class="row">
+        <span>FinGuard · Синтетические платежи · Все даты в UTC</span><span id="run" class="mono"></span>
+      </footer>
+    </main>
+    <script>
+      const d = __DATA__;
+      const $ = (id) => document.getElementById(id),
+        put = (id, x) => ($(id).innerHTML = x),
+        fmt = (x, k = 0) =>
+          x.toLocaleString("ru-RU", { minimumFractionDigits: k, maximumFractionDigits: k }),
+        rub = (x) => fmt(x) + " ₽",
+        pct = (x) => fmt(x * 100, 1) + " %",
+        tile = (label, v, h) =>
+          '<div class="card"><small>' +
+          label +
+          '</small><div class="big">' +
+          v +
+          "</div><small>" +
+          h +
+          "</small></div>",
+        pr = (x) =>
+          '<b class="' + (x < 0 ? "loss" : "good") + '">' + (x > 0 ? "+" : "") + rub(x) + "</b>";
+      const ranges = [
+          [0, 28],
+          [0, 14],
+          [14, 21],
+          [21, 28],
+        ],
+        titles = ["Весь период", "Обычный поток", "Общее устройство", "Смена устройств"],
+        methods = { amount: "Сумма", risk: "Риск", exposure: "Риск × сумма", network: "Со связями" },
+        table = (head, rows) =>
+          "<table><thead><tr>" +
+          head.map((v) => "<th>" + v + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                '<tr class="' +
+                (r[0] == methods.network ? "active" : "") +
+                '">' +
+                r.map((v) => "<td>" + v + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table>";
+      put("mode", d.live ? "● ЛОКАЛЬНЫЙ API" : "● АВТОНОМНО");
+      put("run", "RUN " + d.key + " · SEED " + d.seed);
+      document.querySelectorAll("nav button").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            document.querySelectorAll("section").forEach((s, j) => (s.hidden = i !== j));
+            document.querySelectorAll("nav button").forEach((t) => t.classList.toggle("on", t === b));
+            if (i === 1 && !$("evidence").innerHTML) openCase(0);
+          }),
+      );
+      let csv = "";
+      function render() {
+        const phase = $("phase").selectedIndex,
+          idx = $("cap").selectedIndex,
+          recovery = +$("rec").value / 100,
+          fee = +$("price").value;
+        put("rv", fmt(recovery * 100) + " %");
+        const subset = (i) => d.days.slice(...ranges[i]),
+          days = subset(phase),
+          sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0),
+          tot = (k) => sum(days, (r) => r[k]);
+        const agg = (p, j, rows = days) => sum(rows, (r) => r[p][idx][j]),
+          delta = (rows) => ((agg("network", 2, rows) - agg("exposure", 2, rows)) * recovery) / 100;
+        const reviews = agg("network", 0),
+          caught = agg("network", 1),
+          fraud = tot("fraud"),
+          value = delta(days),
+          extra = agg("network", 3) - agg("exposure", 3);
+        put(
+          "kpi",
+          tile("Эффект связей", rub(value), "к стратегии «Риск × сумма»") +
+            tile(
+              "Выявлено со связями",
+              fmt(caught) + " / " + fmt(fraud),
+              "Полнота " + pct(caught / (fraud || 1)),
+            ) +
+            tile("Ручные проверки", fmt(reviews), "Из " + fmt(tot("n")) + " платежей") +
+            tile("Вне срока", fmt(tot("expired")), "Срок 60 минут или конец периода"),
+        );
+        const bars = days.map((r) => delta([r])),
+          max = Math.max(1, ...bars.map(Math.abs)),
+          step = 640 / bars.length;
+        put(
+          "plot",
+          '<svg role="img" aria-label="Экономия по дням в рублях" viewBox="0 0 722 207">' +
+            [0, 1, 2]
+              .map(
+                (i) =>
+                  '<path d="M74 ' +
+                  (20 + 74 * i) +
+                  'h640" stroke="#d6e0e6" stroke-dasharray="' +
+                  (i === 1 ? "0" : "4") +
+                  '"/><text x="67" y="' +
+                  (24 + 74 * i) +
+                  '" text-anchor="end" fill="#627888" font-size="12">' +
+                  fmt((1 - i) * max) +
+                  "</text>",
+              )
+              .join("") +
+            bars
+              .map((v, i) => {
+                let x = 74 + (i + 0.5) * step,
+                  h = (Math.abs(v) / max) * 74,
+                  w = Math.min(39, step * 0.65);
+                return (
+                  '<rect x="' +
+                  (x - w / 2) +
+                  '" y="' +
+                  (94 - (v > 0 ? h : 0)) +
+                  '" width="' +
+                  w +
+                  '" height="' +
+                  Math.max(2, h) +
+                  '" fill="' +
+                  (v > 0 ? "#078371" : v < 0 ? "#d46b44" : "#93a8b5") +
+                  '" rx="2"><title>' +
+                  days[i].date +
+                  " · " +
+                  rub(v) +
+                  '</title></rect><text x="' +
+                  x +
+                  '" y="190" text-anchor="middle" font-size="12" fill="#536779">' +
+                  days[i].date.slice(-2) +
+                  "</text>"
+                );
+              })
+              .join("") +
+            "</svg>",
+        );
+        put(
+          "caption",
+          "Обычные платежи с устройств, которыми пользовались ещё хотя бы три клиента, попали в очередь <b>" +
+            fmt(agg("network", 3)) +
+            "</b> раз. Без множителя — " +
+            fmt(agg("exposure", 3)) +
+            ". Общая нагрузка одинакова.",
+        );
+        put(
+          "regimes",
+          [1, 2, 3]
+            .map(
+              (i) =>
+                '<div class="item"><div class="row"><span>' +
+                titles[i] +
+                "</span>" +
+                pr(delta(subset(i))) +
+                "</div><small>" +
+                subset(i)[0].date.slice(-2) +
+                "–" +
+                subset(i).at(-1).date.slice(-2) +
+                " апреля</small></div>",
+            )
+            .join(""),
+        );
+        const ci = d.intervals[phase];
+        put(
+          "ci",
+          idx === 2 && recovery === 0.7
+            ? "Средний эффект за день <b>" +
+                rub(ci.mean_rub) +
+                "</b><br>95%-й интервал по дням от " +
+                rub(ci.interval95[0]) +
+                " до " +
+                rub(ci.interval95[1]) +
+                "."
+            : "Для интервала по дням установи 4 проверки и возврат 70 %.",
+        );
+        const options = [
+          { n: 0, gain: 0 },
+          ...d.limits.map((n, j) => ({
+            n,
+            gain: sum(days, (r) => (r.network[j][2] * recovery) / 100 - r.network[j][0] * fee),
+          })),
+        ];
+        const opt = options.reduce((a, b) => (a.gain >= b.gain ? a : b));
+        put(
+          "budgets",
+          "Вклад стратегии со связями относительно отказа от проверок при текущем лимите " +
+            pr(options[idx + 1].gain) +
+            ". На этих данных наименьшие затраты даёт " +
+            (opt.n ? "лимит " + opt.n + " за полчаса" : "отказ от проверок") +
+            ". Это сравнение на прошедшем периоде, выбор лимита требует проверки на новых данных.",
+        );
+        const head = [
+          "Стратегия",
+          "Проверки",
+          "Выявлено",
+          "Ложные",
+          "Точность",
+          "Полнота",
+          "Возврат",
+          "Затраты",
+        ];
+        csv = "\uFEFF" + ["Период", "Лимит", "Доля возврата", "Цена", ...head].join(";") + "\n";
+        put(
+          "policies",
+          table(
+            head,
+            Object.entries(methods).map(([p, label]) => {
+              const n = agg(p, 0),
+                t = agg(p, 1),
+                v = (agg(p, 2) * recovery) / 100,
+                cost = tot("gross") / 100 - v + n * fee;
+              csv +=
+                [
+                  titles[phase],
+                  d.limits[idx],
+                  recovery,
+                  fee,
+                  label,
+                  n,
+                  t,
+                  n - t,
+                  t / (n || 1),
+                  t / (fraud || 1),
+                  v.toFixed(2),
+                  cost.toFixed(2),
+                ]
+                  .join(";")
+                  .replaceAll(".", ",") + "\n";
+              return [
+                label,
+                fmt(n),
+                fmt(t),
+                fmt(n - t),
+                pct(t / (n || 1)),
+                pct(t / (fraud || 1)),
+                rub(v),
+                rub(cost),
+              ];
+            }),
+          ),
+        );
+      }
+      ["phase", "cap", "rec", "price"].forEach((k) => ($(k).oninput = render));
+      $("reset").onclick = () => {
+        $("cap").selectedIndex = 2;
+        $("rec").value = 70;
+        $("price").value = 50;
+        $("phase").selectedIndex = 0;
+        render();
+      };
+      $("csv").onclick = () => {
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "strategies.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      };
+      const a = d.audit;
+      put(
+        "dataKpi",
+        tile("Доставлено", fmt(a.received), "Включая повторные строки") +
+          tile("Дубли", fmt(a.duplicates), "Исключены по содержимому") +
+          tile("Карантин", fmt(a.rejected), "Некорректная сумма") +
+          tile(
+            "Принято",
+            fmt(a.accepted),
+            "Баланс " + (a.received - a.duplicates - a.rejected === a.accepted ? "сходится" : "нарушен"),
+          ),
+      );
+      put(
+        "quality",
+        table(
+          ["Апрель", "Платежи", "Вне срока", "≥ 3 связи", "Мошенничество", "Avg precision", "PSI"],
+          d.days.map((x) => [
+            x.date.slice(-2) + ".04",
+            fmt(x.n),
+            fmt(x.expired),
+            fmt(x.linked),
+            pct(x.fraud / x.n),
+            x.ap === null ? "—" : fmt(x.ap, 4),
+            fmt(x.psi, 4),
+          ]),
+        ),
+      );
+      render();
+      const examples = d.examples,
+        local = new Map(),
+        names = { open: "Новый", review: "На проверке", clear: "Закрыт", escalate: "Эскалация" };
+      put("caseCount", "Примеры · " + examples.length);
+      put(
+        "caseList",
+        examples
+          .map(
+            (e, i) =>
+              '<button data-i="' +
+              i +
+              '"><b>' +
+              e.event_at.slice(8, 10) +
+              ".04 · " +
+              rub(e.amount_kop / 100) +
+              '</b><br><span class="tiny">№ ' +
+              e.tx_id +
+              " · связей " +
+              e.peers +
+              "</span></button>",
+          )
+          .join("") || "Нет примеров для этого запуска.",
+      );
+      $("caseList")
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => openCase(i)));
+      function graph(e) {
+        let ids = [...new Set(e.history.map((t) => t.id)), e.customer_id],
+          n = ids.length;
+        let nodes = ids.map((id, i) => {
+          let angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+          return {
+            id,
+            x: 245 + 173 * Math.cos(angle),
+            y: 167 + 126 * Math.sin(angle),
+            active: id === e.customer_id,
+          };
+        });
+        return (
+          '<svg role="img" aria-label="Клиенты одного устройства" viewBox="0 0 490 338">' +
+          nodes
+            .map(
+              (t) =>
+                '<line x1="245" y1="167" x2="' +
+                t.x +
+                '" y2="' +
+                t.y +
+                '" stroke="' +
+                (t.active ? "#038574" : "#adc1cc") +
+                '" stroke-width="' +
+                (t.active ? 3 : 1.5) +
+                '"/>',
+            )
+            .join("") +
+          nodes
+            .map(
+              (t) =>
+                '<g><rect rx="16" x="' +
+                (t.x - 43) +
+                '" y="' +
+                (t.y - 16) +
+                '" width="86" height="32" stroke="#99b7c0" fill="' +
+                (t.active ? "#007766" : "#fff") +
+                '"/><text x="' +
+                t.x +
+                '" y="' +
+                (t.y + 5) +
+                '" text-anchor="middle" fill="' +
+                (t.active ? "#fff" : "#17334b") +
+                '" font-size="14">№ ' +
+                t.id +
+                "</text></g>",
+            )
+            .join("") +
+          '<rect x="188" y="141" width="114" height="52" fill="#14364d" rx="10"/><g fill="white" text-anchor="middle" font-size="13"><text x="245" y="162">Устройство</text><text x="245" y="180">' +
+          e.device_id +
+          "</text></g></svg>"
+        );
+      }
+      let active = -1;
+      async function openCase(i) {
+        if (!examples.length) return;
+        active = i;
+        let e = examples[i],
+          url = "/runs/" + d.key + "/cases/" + e.tx_id;
+        $("caseList")
+          .querySelectorAll("button")
+          .forEach((b, j) => b.classList.toggle("on", i === j));
+        put(
+          "evidence",
+          '<div class="row"><h2>Платёж № ' +
+            e.tx_id +
+            '</h2><span class="chip">' +
+            rub(e.amount_kop / 100) +
+            "</span></div><small>" +
+            e.event_at.slice(0, 10) +
+            " · " +
+            e.event_at.slice(11, 19) +
+            ' UTC</small><div id="network">' +
+            graph(e) +
+            "</div><p>Зелёным отмечен текущий клиент. За предыдущие 6 часов с устройства платили ещё <b>" +
+            e.peers +
+            "</b>. Оценка CatBoost — " +
+            pct(e.probability) +
+            '.</p><div class="note">Место в очереди изменилось с <b>' +
+            e.baseline +
+            "</b> на <b>" +
+            e.network +
+            "</b> после применения множителя ×6.</div><details><summary>История устройства до платежа</summary>" +
+            table(
+              ["Время", "Клиент", "Сумма"],
+              e.history.map((h) => [h.ts, h.id, rub(h.amount / 100)]),
+            ) +
+            "</details>",
+        );
+        put("decision", "Получаю историю…");
+        let s = local.get(i) || { status: "open", version: 0, history: [] };
+        if (d.live) {
+          try {
+            let r = await fetch(url);
+            if (!r.ok) throw Error();
+            s = await r.json();
+          } catch {
+            if (active === i) put("decision", "Не удалось открыть дело. Обнови страницу.");
+            return;
+          }
+        }
+        if (active !== i) return;
+        const closed = s.version === 2;
+        put(
+          "decision",
+          '<div class="row"><h2>Решение</h2><span class="chip">' +
+            names[s.status] +
+            '</span></div><div class="item">Поступление · ' +
+            e.received_at.slice(11, 19) +
+            "<br>Отбор · " +
+            e.decision_at.slice(11, 19) +
+            '</div><div id="history"></div>' +
+            (closed
+              ? '<div class="note"><b>' +
+                (s.is_fraud ? "Мошенничество" : "Обычный платёж") +
+                "</b><br>Метка от " +
+                s.label_at.slice(0, 16).replace("T", " ") +
+                "</div>"
+              : '<textarea id="note" rows="3" maxlength="240" placeholder="Обоснуй решение" aria-label="Причина"></textarea><div class="actions">' +
+                (s.version
+                  ? '<button data-act="clear">Закрыть</button><button class="primary" data-act="escalate">Эскалация</button>'
+                  : '<button class="primary" data-act="review">Взять в работу</button>') +
+                "</div>") +
+            '<p id="error" class="loss" role="status"></p><div class="note">' +
+            (d.live
+              ? "Журнал сохраняется локально в SQLite."
+              : "Тренировка в памяти вкладки. При обновлении решения сбросятся.") +
+            " Решения не изменяют тестовые метки.</div>",
+        );
+        s.history.forEach((h) => {
+          let p = document.createElement("p");
+          p.className = "item";
+          p.style.overflowWrap = "anywhere";
+          p.textContent = names[h.status] + " · " + h.note;
+          $("history").append(p);
+        });
+        $("decision")
+          .querySelectorAll("[data-act]")
+          .forEach(
+            (b) =>
+              (b.onclick = async () => {
+                let note = $("note").value.trim(),
+                  status = b.dataset.act;
+                if (note.length < 3) {
+                  put("error", "Напиши причину, минимум 3 символа.");
+                  return;
+                }
+                $("decision")
+                  .querySelectorAll("button")
+                  .forEach((v) => (v.disabled = true));
+                if (d.live) {
+                  try {
+                    let r = await fetch(url, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        status,
+                        note,
+                        request_id: crypto.randomUUID(),
+                        version: s.version,
+                      }),
+                    });
+                    if (!r.ok) throw Error();
+                  } catch {
+                    if (active === i)
+                      put(
+                        "error",
+                        "Проверь соединение и открой дело заново. Возможно, версия изменилась.",
+                      );
+                    return;
+                  }
+                } else
+                  local.set(i, {
+                    version: s.version + 1,
+                    status,
+                    history: s.history.concat({ status, note }),
+                    is_fraud: e.is_fraud,
+                    label_at: e.label_at,
+                  });
+                if (active === i) openCase(i);
+              }),
+          );
+      }
+    </script>
+  </body>
+</html>
