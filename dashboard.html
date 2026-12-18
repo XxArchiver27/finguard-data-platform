@@ -1,0 +1,74 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinGuard · Мониторинг операций</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132b41;background:#eff3f6;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1160px;margin:auto;padding:0 25px}header{background:#102a40;color:white}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{height:68px}header b{font-size:22px;letter-spacing:-1px}header i{color:#62e3c7;font-style:normal}header small{color:#c8d8e4}h1{letter-spacing:-1px;font-size:30px;margin:22px 0 2px}h2{font-size:18px;margin:0 0 8px}p{margin:6px 0}small,.sub,footer{color:#52677b;font-size:13px}button,select{font:inherit;color:inherit;background:white;padding:8px 13px;border:1px solid #cfdae2;border-radius:8px;cursor:pointer}nav{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0}nav button{border:none;background:transparent}button[aria-pressed=true]{color:white;background:#10685f}article,.tile{padding:20px;border:1px solid #dee6eb;background:white;border-radius:14px;min-width:0}
+.tiles,.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}.cols{grid-template-columns:1.65fr 1fr}.tile strong{display:block;font-size:clamp(19px,2vw,28px);letter-spacing:-.6px;margin-top:6px}.track{height:8px;border-radius:8px;background:#e6eff1;overflow:hidden;margin:6px 0 14px}.track div{height:100%;background:#129783;border-radius:8px}.bar{margin-top:13px}svg{display:block;width:100%;margin-top:12px}svg text{font:12px system-ui;fill:#516579}footer{margin:26px 0}input{width:100%;accent-color:#097569;margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:11px 10px;border-bottom:1px solid #e7edf2}td:first-child,th:first-child{text-align:left}th{font-weight:500;font-size:13px;color:#536a7b}.scroll{overflow:auto}.good{background:#def4ee;color:#09564e;padding:15px;border-radius:10px;margin:14px 0}.good strong{font-size:22px}.big{font-size:23px;color:#08695e}section[hidden]{display:none}
+@media(max-width:820px){.tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.tile,article{padding:13px}main,header>div{padding:0 12px}.tiles{gap:8px}h1{font-size:25px}nav button{font-size:14px;padding:8px}header small{font-size:11px}svg text{font-size:17px}}
+</style>
+<header><div><b><i>◈</i> FinGuard</b><small>Синтетические данные · I квартал 2025</small></div></header>
+<main>
+<nav><button aria-pressed="true">Операции</button><button aria-pressed="false">Оценка модели</button><button aria-pressed="false">Качество данных</button></nav>
+<section><div class="row"><h1>Банковские операции</h1><select id="period" aria-label="Период"><option value="">Весь квартал</option><option value="01">Январь</option><option value="02">Февраль</option><option value="03">Март</option></select></div>
+<p class="sub">Ретроспективный отчёт по дате платежа после поступления всех меток</p>
+<div class="tiles" id="mainKpi"></div>
+<div class="cols"><article><h2>Доля мошеннических операций</h2><small>Среднее за последние 7 дней в выбранном периоде, %</small><div id="graph"></div></article><article><h2>Риск по категориям</h2><small>Доля мошеннических операций внутри категории</small><div id="segments"></div></article></div>
+<article><h2>Структура оборота</h2><div class="scroll" id="summary"></div></article></section>
+<section hidden><h1>Какие платежи передать на проверку?</h1>
+<p class="sub">Тест · 12–31 марта 2025 · 20 000 операций · 48 часов до подтверждения метки</p>
+<div class="tiles" id="mlKpi"></div>
+<div class="cols"><article><h2>Порог оценки CatBoost</h2>
+<p>При оценке не ниже порога операция уходит на ручную проверку.</p>
+<div class="row"><b id="cut" class="big"></b><button id="reset">Вернуть порог валидации</button></div>
+<input type="range" aria-label="Порог CatBoost" id="risk" min="0" max="79">
+<div class="row sub"><span>0,5 % · больше проверок</span><span>40 % · меньше проверок</span></div>
+<div class="good" id="impact"></div><p id="advice"></p>
+</article><article><h2>Цена решения</h2><div id="bills"></div><p class="sub">Каждая проверка стоит 50 ₽ и в симуляции предотвращает весь выявленный ущерб. Пропущенная операция стоит её полную сумму. Издержки задержки платежа не учтены.</p></article></div>
+<article><h2>Сравнение на одном периоде</h2><div class="scroll" id="compare"></div>
+<p class="sub">Простое правило направляет на проверку операции с нового устройства от 5 000 ₽. У вариантов разное число проверок. Порог выбран на валидации, ползунок меняет только демонстрацию на тесте.</p></article>
+<article style="margin-top:14px"><h2>Если команда проверяет ровно 50 платежей в день</h2>
+<p class="sub">Отдельная симуляция. В конце каждого дня выбираем 50 первых операций в рейтинге. Ползунок порога на расчёт не влияет.</p>
+<div class="scroll" id="fixed"></div></article></section>
+<section hidden><h1>Сверка загрузки</h1><p class="sub">90 дневных пакетов · Parquet → DuckDB → dbt</p>
+<div class="tiles" id="qKpi"></div><article><h2>Как формируется итоговая таблица</h2><div class="good" id="balance"></div>
+<p>В каждый файл добавлены пять копий платежей и две записи с отрицательной суммой. Исходные данные сохраняются в Parquet. Повторная загрузка заменяет только выбранный день в базе.</p></article>
+<div class="cols"><article><h2>Проверка на будущих данных</h2><div id="splits"></div></article><article><h2>Защита от утечки</h2><p>При расчёте признаков используются только более ранние платежи клиента за семь дней. На границах обучения и валидации исключены два дня с ещё неизвестными метками.</p></article></div></section>
+<footer>FinGuard / учебный стенд · UTC · Все суммы и события смоделированы. Данные не обновляются в реальном времени.</footer></main>
+<script>
+const d=__PAYLOAD__, el=id=>document.getElementById(id), put=(id,s)=>el(id).innerHTML=s
+const n=(v,k=0)=>v.toLocaleString('ru-RU',{maximumFractionDigits:k,minimumFractionDigits:k}),rub=v=>n(v)+' ₽',pct=v=>n(v*100,2)+' %'
+const tile=(title,v)=>'<div class="tile"><small>'+title+'</small><strong>'+v+'</strong></div>'
+const bar=(name,v,w)=>'<div class="bar"><div class="row"><span>'+name+'</span><b>'+v+'</b></div><div class="track"><div style="width:'+w+'%"></div></div></div>'
+const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('nav button').forEach((a,j)=>a.setAttribute('aria-pressed',j===i));document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)})
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),rate=a=>sum(a,'fraud_count')/sum(a,'operations')
+function update(){
+ let a=d.daily.filter(r=>!el('period').value||r.dt.slice(5,7)===el('period').value)
+ put('mainKpi',tile('Операции',n(sum(a,'operations')))+tile('Оборот',n(sum(a,'volume_kop')/1e8,2)+' млн ₽')+tile('Случаи мошенничества',n(sum(a,'fraud_count')))+tile('Доля по количеству',pct(rate(a))))
+ let labels={Food:'Питание',Retail:'Розница',Digital:'Цифровые услуги',Travel:'Поездки'}
+ let groups=Object.keys(labels).map(k=>a.filter(r=>r.category===k)).sort((x,y)=>rate(y)-rate(x))
+ put('segments',groups.map(g=>bar(labels[g[0].category],pct(rate(g)),100*rate(g)/rate(groups[0]))).join(''))
+ put('summary',table(['Категория','Операции','Оборот','Случаи','Сумма мошеннических операций'],groups.map(g=>[labels[g[0].category],n(sum(g,'operations')),rub(sum(g,'volume_kop')/100),n(sum(g,'fraud_count')),rub(sum(g,'fraud_kop')/100)])))
+ let days=[...new Set(a.map(r=>r.dt))],v=days.map((day,i)=>rate(a.filter(r=>r.dt<=day&&r.dt>=days[Math.max(0,i-6)]))*100)
+ let mx=Math.ceil(Math.max(...v)*2)/2,x=i=>46+554*i/(v.length-1),y=b=>218-192*b/mx
+ let points=v.map((b,i)=>x(i)+','+y(b)).join(' ')
+ let g='<svg viewBox="0 0 625 260" role="img" aria-label="Динамика доли мошеннических операций">'
+ for(let j=0;j<=4;j++){let h=y(j*mx/4),i=Math.round((v.length-1)*j/4);g+='<path d="M46 '+h+'H600" stroke="#dce7ed"/><text x="0" y="'+(h+4)+'">'+n(j*mx/4,2)+'</text><text text-anchor="middle" x="'+x(i)+'" y="247">'+days[i].slice(5,10).split('-').reverse().join('.')+'</text>'}
+ g+='<polygon fill="#34b8a4" opacity=".14" points="46,218 '+points+' 600,218"/><polyline fill="none" stroke="#087967" stroke-width="3" points="'+points+'"/>'
+ put('graph',g+v.map((b,i)=>'<circle cx="'+x(i)+'" cy="'+y(b)+'" r="5" fill="transparent"><title>'+days[i].slice(0,10)+' · '+n(b,2)+' %</title></circle>').join('')+'</svg>')
+}
+function score(){
+ let m=d.curve[+el('risk').value],k=m.tp+m.fp,total=m.tp+m.fn
+ put('mlKpi',tile('Выявлено случаев',m.tp+' из '+total)+tile('Полнота',pct(m.tp/total))+tile('Точность сигналов',pct(m.tp/k||0))+tile('Ложные сигналы',n(m.fp)))
+ put('cut',pct(m.threshold));put('impact','На проверку уйдёт <strong>'+n(k)+'</strong> операций ('+pct(k/d.rows[2])+').')
+ put('advice','Из них '+n(m.fp)+' обычных платежей. Без проверки останется '+m.fn+' мошеннических операций.')
+ put('bills',bar('Пропущенный ущерб',rub(m.missed),100*m.missed/m.cost)+bar('Проверки',rub(k*d.review),100*k*d.review/m.cost)+'<strong class="big">'+rub(m.cost)+'</strong> всего')
+ put('compare',table(['Подход','Проверки','Выявлено','Пропущено','Ложные сигналы','Затраты'],[['Правило',d.rule],['CatBoost',m]].map(([s,r])=>[s,n(r.tp+r.fp),r.tp,r.fn,n(r.fp),rub(r.cost)])))
+}
+put('fixed',table(['Порядок отбора','Проверки','Выявлено','Пропущено','Ложные сигналы','Затраты'],[['По сумме',d.fixed.by_amount],['По оценке CatBoost',d.fixed.by_score],['Оценка × сумма',d.fixed.by_exposure]].map(([s,r])=>[s,n(r.tp+r.fp),r.tp,r.fn,n(r.fp),rub(r.cost)])))
+let q=d.quality
+put('qKpi',tile('Получено',n(q.received))+tile('Дубликаты',n(q.duplicate_count))+tile('Отклонено',n(q.rejected))+tile('Принято',n(q.accepted)))
+put('balance',[n(q.received),'−',n(q.duplicate_count),'−',n(q.rejected),'=',n(q.accepted)].join(' '))
+put('splits',d.rows.map((r,i)=>bar(['Обучение · 01.01–17.02','Валидация · 20.02–09.03','Тест · 12.03–31.03'][i],n(r),100*r/d.rows[0])).join('')+'<p>Average precision на тесте — '+n(d.ap,4)+'. Доля положительного класса — '+pct(d.rate)+'.</p>')
+el('period').onchange=update;el('risk').oninput=score;el('reset').onclick=()=>{el('risk').value=d.index;score()};el('reset').click();update()
+</script></html>
