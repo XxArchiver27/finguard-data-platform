@@ -1,0 +1,6 @@
+-r requirements.txt
+pyspark==3.5.8
+kafka-python==2.2.15
+psycopg[binary]==3.3.10
+clickhouse-connect==1.14.0
+boto3==1.45.3

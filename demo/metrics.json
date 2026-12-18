@@ -1,0 +1,55 @@
+{
+  "fixed": {
+    "by_score": {
+      "tp": 68,
+      "fp": 932,
+      "fn": 108,
+      "missed": 361233.71,
+      "cost": 411233.71
+    },
+    "by_amount": {
+      "tp": 30,
+      "fp": 970,
+      "fn": 146,
+      "missed": 330373.71,
+      "cost": 380373.71
+    },
+    "by_exposure": {
+      "tp": 49,
+      "fp": 951,
+      "fn": 127,
+      "missed": 279890.62,
+      "cost": 329890.62
+    }
+  },
+  "rows": [
+    48000,
+    18000,
+    20000
+  ],
+  "ap": 0.05883344519879483,
+  "rate": 0.0088,
+  "rule": {
+    "tp": 12,
+    "fp": 159,
+    "fn": 164,
+    "missed": 607828.51,
+    "cost": 616378.51
+  },
+  "index": 2,
+  "model": {
+    "threshold": 0.015,
+    "tp": 104,
+    "fp": 2398,
+    "fn": 72,
+    "missed": 221450.64,
+    "cost": 346550.64
+  },
+  "review": 50,
+  "quality": {
+    "received": 90630,
+    "accepted": 90000,
+    "rejected": 180,
+    "duplicate_count": 450
+  }
+}

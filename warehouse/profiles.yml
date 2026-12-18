@@ -1,0 +1,7 @@
+finguard:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('FINGUARD_DB') }}"
+      threads: 2
