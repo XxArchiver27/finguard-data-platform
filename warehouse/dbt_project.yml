@@ -1,0 +1,6 @@
+name: finguard
+version: '1.0'
+profile: finguard
+models:
+  finguard:
+    +materialized: table
