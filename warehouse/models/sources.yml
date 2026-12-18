@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: bank
+    schema: main
+    tables:
+      - name: transactions
+      - name: audit
