@@ -1,0 +1,13 @@
+flowchart TD
+  A["Генератор операций"] --> B["Parquet по дням"]
+  B --> C["DuckDB и аудит"]
+  C --> D["dbt и SQL-тесты"]
+  D --> E["Аналитические витрины"]
+  D --> F["Признаки на момент платежа"]
+  F --> G["CatBoost"]
+  G --> H["Локальный FastAPI"]
+  E --> I["Интерактивный отчёт"]
+  G --> I
+  B --> J["Повтор событий JSON"]
+  J --> K["Spark Structured Streaming"]
+  K --> L["Сверка с DuckDB"]
