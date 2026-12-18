@@ -15,7 +15,7 @@ main,header>div{max-width:1160px;margin:auto;padding:0 25px}header{background:#1
 <div class="cols"><article><h2>Доля мошеннических операций</h2><small>Среднее за последние 7 дней в выбранном периоде, %</small><div id="graph"></div></article><article><h2>Риск по категориям</h2><small>Доля мошеннических операций внутри категории</small><div id="segments"></div></article></div>
 <article><h2>Структура оборота</h2><div class="scroll" id="summary"></div></article></section>
 <section hidden><h1>Какие платежи передать на проверку?</h1>
-<p class="sub">Тест · 12–31 марта 2025 · 20 000 операций · 48 часов до подтверждения метки</p>
+<p class="sub">Тест · 12–31 марта 2025 · <span id="testRows"></span> операций · 48 часов до подтверждения метки</p>
 <div class="tiles" id="mlKpi"></div>
 <div class="cols"><article><h2>Порог оценки CatBoost</h2>
 <p>При оценке не ниже порога операция уходит на ручную проверку.</p>
@@ -46,8 +46,8 @@ function update(){
  let a=d.daily.filter(r=>!el('period').value||r.dt.slice(5,7)===el('period').value)
  put('mainKpi',tile('Операции',n(sum(a,'operations')))+tile('Оборот',n(sum(a,'volume_kop')/1e8,2)+' млн ₽')+tile('Случаи мошенничества',n(sum(a,'fraud_count')))+tile('Доля по количеству',pct(rate(a))))
  let labels={Food:'Питание',Retail:'Розница',Digital:'Цифровые услуги',Travel:'Поездки'}
- let groups=Object.keys(labels).map(k=>a.filter(r=>r.category===k)).sort((x,y)=>rate(y)-rate(x))
- put('segments',groups.map(g=>bar(labels[g[0].category],pct(rate(g)),100*rate(g)/rate(groups[0]))).join(''))
+ let groups=Object.keys(labels).map(k=>a.filter(r=>r.category===k)).filter(g=>g.length).sort((x,y)=>rate(y)-rate(x))
+ put('segments',groups.map(g=>bar(labels[g[0].category],pct(rate(g)),100*rate(g)/(rate(groups[0])||1))).join(''))
  put('summary',table(['Категория','Операции','Оборот','Случаи','Сумма мошеннических операций'],groups.map(g=>[labels[g[0].category],n(sum(g,'operations')),rub(sum(g,'volume_kop')/100),n(sum(g,'fraud_count')),rub(sum(g,'fraud_kop')/100)])))
  let days=[...new Set(a.map(r=>r.dt))],v=days.map((day,i)=>rate(a.filter(r=>r.dt<=day&&r.dt>=days[Math.max(0,i-6)]))*100)
  let mx=Math.ceil(Math.max(...v)*2)/2,x=i=>46+554*i/(v.length-1),y=b=>218-192*b/mx
@@ -65,6 +65,7 @@ function score(){
  put('bills',bar('Пропущенный ущерб',rub(m.missed),100*m.missed/m.cost)+bar('Проверки',rub(k*d.review),100*k*d.review/m.cost)+'<strong class="big">'+rub(m.cost)+'</strong> всего')
  put('compare',table(['Подход','Проверки','Выявлено','Пропущено','Ложные сигналы','Затраты'],[['Правило',d.rule],['CatBoost',m]].map(([s,r])=>[s,n(r.tp+r.fp),r.tp,r.fn,n(r.fp),rub(r.cost)])))
 }
+put('testRows',n(d.rows[2]))
 put('fixed',table(['Порядок отбора','Проверки','Выявлено','Пропущено','Ложные сигналы','Затраты'],[['По сумме',d.fixed.by_amount],['По оценке CatBoost',d.fixed.by_score],['Оценка × сумма',d.fixed.by_exposure]].map(([s,r])=>[s,n(r.tp+r.fp),r.tp,r.fn,n(r.fp),rub(r.cost)])))
 let q=d.quality
 put('qKpi',tile('Получено',n(q.received))+tile('Дубликаты',n(q.duplicate_count))+tile('Отклонено',n(q.rejected))+tile('Принято',n(q.accepted)))
