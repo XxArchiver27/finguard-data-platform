@@ -14,7 +14,7 @@ main,header>div{max-width:1160px;margin:auto;padding:0 25px}header{background:#1
 <div class="tiles" id="mainKpi"></div>
 <div class="cols"><article><h2>Доля мошеннических операций</h2><small>Среднее за последние 7 дней в выбранном периоде, %</small><div id="graph"></div></article><article><h2>Риск по категориям</h2><small>Доля мошеннических операций внутри категории</small><div id="segments"></div></article></div>
 <article><h2>Структура оборота</h2><div class="scroll" id="summary"></div></article></section>
-<section hidden><h1>Какие платежи передать на проверку?</h1>
+<section hidden><h1>Приоритет ручной проверки</h1>
 <p class="sub">Тест · 12–31 марта 2025 · <span id="testRows"></span> операций · 48 часов до подтверждения метки</p>
 <div class="tiles" id="mlKpi"></div>
 <div class="cols"><article><h2>Порог оценки CatBoost</h2>
@@ -25,15 +25,15 @@ main,header>div{max-width:1160px;margin:auto;padding:0 25px}header{background:#1
 <div class="good" id="impact"></div><p id="advice"></p>
 </article><article><h2>Цена решения</h2><div id="bills"></div><p class="sub">Каждая проверка стоит 50 ₽ и в симуляции предотвращает весь выявленный ущерб. Пропущенная операция стоит её полную сумму. Издержки задержки платежа не учтены.</p></article></div>
 <article><h2>Сравнение на одном периоде</h2><div class="scroll" id="compare"></div>
-<p class="sub">Простое правило направляет на проверку операции с нового устройства от 5 000 ₽. У вариантов разное число проверок. Порог выбран на валидации, ползунок меняет только демонстрацию на тесте.</p></article>
-<article style="margin-top:14px"><h2>Если команда проверяет ровно 50 платежей в день</h2>
-<p class="sub">Отдельная симуляция. В конце каждого дня выбираем 50 первых операций в рейтинге. Ползунок порога на расчёт не влияет.</p>
+<p class="sub">Базовое правило направляет на проверку операции с нового устройства от 5 000 ₽. У вариантов разное число проверок. Порог выбран на валидации, ползунок меняет только демонстрацию на тесте.</p></article>
+<article style="margin-top:14px"><h2>Лимит в 50 проверок в день</h2>
+<p class="sub">Отдельная симуляция. В конце каждого дня в очередь попадают первые 50 операций рейтинга. Ползунок порога на расчёт не влияет.</p>
 <div class="scroll" id="fixed"></div></article></section>
 <section hidden><h1>Сверка загрузки</h1><p class="sub">90 дневных пакетов · Parquet → DuckDB → dbt</p>
-<div class="tiles" id="qKpi"></div><article><h2>Как формируется итоговая таблица</h2><div class="good" id="balance"></div>
+<div class="tiles" id="qKpi"></div><article><h2>Контроль загрузки</h2><div class="good" id="balance"></div>
 <p>В каждый файл добавлены пять копий платежей и две записи с отрицательной суммой. Исходные данные сохраняются в Parquet. Повторная загрузка заменяет только выбранный день в базе.</p></article>
 <div class="cols"><article><h2>Проверка на будущих данных</h2><div id="splits"></div></article><article><h2>Защита от утечки</h2><p>При расчёте признаков используются только более ранние платежи клиента за семь дней. На границах обучения и валидации исключены два дня с ещё неизвестными метками.</p></article></div></section>
-<footer>FinGuard / учебный стенд · UTC · Все суммы и события смоделированы. Данные не обновляются в реальном времени.</footer></main>
+<footer>FinGuard / базовый эксперимент · UTC · Все суммы и события смоделированы. Данные не обновляются в реальном времени.</footer></main>
 <script>
 const d=__PAYLOAD__, el=id=>document.getElementById(id), put=(id,s)=>el(id).innerHTML=s
 const n=(v,k=0)=>v.toLocaleString('ru-RU',{maximumFractionDigits:k,minimumFractionDigits:k}),rub=v=>n(v)+' ₽',pct=v=>n(v*100,2)+' %'

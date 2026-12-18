@@ -13,7 +13,7 @@ from desk import router
 from report import FEATURES
 from run import OUT
 
-app = FastAPI(title="FinGuard • учебный API", version="3.0.0")
+app = FastAPI(title="FinGuard • Fraud Analytics API", version="3.0.0")
 app.include_router(router)
 
 
